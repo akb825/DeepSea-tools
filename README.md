@@ -5,7 +5,7 @@
 DeepSea-tools provides scripts to build the tool dependencies for compiling [DeepSea](https://github.com/akb825/DeepSea). Pre-compiled releases are provided for the following platforms:
 
 * Linux for x86-64 (glibc 2.35 or later, e.g. Ubuntu 22.04)
-* macOS for x86-64/arm64 (10.14 or later)
+* macOS for x86-64/arm64 (12 or later)
 * Windows for x86
 
 This builds the following tools:
@@ -18,7 +18,7 @@ This builds the following tools:
 
 The following software is required to build DeepSea-tools:
 
-* [cmake](https://cmake.org/) 3.1 or later. This must be in your `PATH`.
+* [cmake](https://cmake.org/) 3.10 or later. This must be in your `PATH`.
 * [Python](https://www.python.org/) 3 or later. This must be in your `PATH`.
 * [boost](https://www.boost.org/) This should be in the standard install location so it can be found with CMake.
 * [7zip](https://www.7-zip.org/) is required on Windows.
