@@ -85,22 +85,29 @@ jobs:
     - name: Download ISPC
       run: |-
         curl -L https://github.com/ispc/ispc/releases/download/v${{ env.ispc_version }}/ispc-v${{ env.ispc_version }}-windows.zip -o ispc.zip
-        unzip ispc.zip
+        7z x ispc.zip
       shell: bash
       working-directory: "${{ github.workspace }}"
     - name: Download boost
       uses: nick-fields/retry@v4
       with:
-        timeout_minutes: 30
+        timeout_minutes: 10
         max_attempts: 5
         command: |-
-          $underscoreVersion = "${{ env.boost_version }}".replace(".", "_")
-          $url = "https://psychz.dl.sourceforge.net/project/boost/boost-binaries/${{ env.boost_version }}/boost_$underscoreVersion-msvc-${{ env.msvc_version }}-32.exe"
-          (New-Object System.Net.WebClient).DownloadFile($url, "$env:TEMP\boost.exe")
-          Start-Process -Wait -FilePath "$env:TEMP\boost.exe" "/SILENT","/SP-","/SUPPRESSMSGBOXES","/DIR=D:\boost"
+          underscoreVersion=`echo ${{ env.boost_version }} | tr . _`
+          baseURL=https://archives.boost.io/release/${{ env.boost_version }}
+          curl -L $baseURL/binaries/boost_${underscoreVersion}-bin-msvc-${{ env.msvc_version }}-32.zip -o boost-bin.zip
+          7z x boost-bin.zip
+          curl -L $baseURL/source-nodocs/boost_${underscoreVersion}.7z -o boost-src.7z
+          7z x boost-src.7z
+          mkdir -p /d/boost/bin/msvc/
+          mv lib*-msvc* /d/boost/bin/msvc/
+          mkdir -p /d/boost/src
+          mv boost_${underscoreVersion} /d/boost/src
+        shell: bash
     - name: Build
       run: |-
-        .\build.bat -A Win32 -T v${{ env.msvc_toolset }} "-DBoost_DIR^=D:/boost/lib32-msvc-${{ env.msvc_version }}/cmake/Boost-${{ env.boost_version }}" ^
+        .\build.bat -A Win32 -T v${{ env.msvc_toolset }} "-DBoost_DIR^=D:/boost/bin/msvc/lib32-msvc-${{ env.msvc_version }}/cmake/Boost-${{ env.boost_version }}" ^
           "-DCUTTLEFISH_ISPC_PATH^=${{ github.workspace }}/ispc-v${{ env.ispc_version }}-windows/bin/ispc.exe" ^
           -o DeepSea-tools-win32.zip
       shell: cmd
